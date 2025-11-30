@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Diamond Hunt</title>
+    <link rel="stylesheet" href="game.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body
+    class="bg-gradient-to-br from-purple-500 to-blue-600 min-h-screen flex justify-center items-center p-4 overflow-hidden relative"
+  >
+    <!-- Background Pattern Overlay -->
+    <div class="absolute inset-0 grain-pattern pointer-events-none"></div>
+
+    <!-- Main Game Container -->
+    <div
+      class="bg-white bg-opacity-95 rounded-xl p-4 shadow-2xl max-w-sm w-full h-[95vh] flex flex-col overflow-hidden"
+    >
+      <!-- Header -->
+      <header
+        class="text-center mb-2 bg-gradient-to-br from-purple-100 to-blue-100 rounded-lg p-3"
+      >
+        <h1 class="text-purple-700 text-xl font-bold mb-1">
+          💎 Diamond Hunt 💎
+        </h1>
+        <p class="text-gray-600 text-xs italic">
+          Click boxes to reveal hidden treasures!
+        </p>
+      </header>
+
+      <!-- Compact Top Bar with Difficulty and High Score -->
+      <div class="flex justify-between items-center mb-2 gap-2">
+        <!-- Difficulty Indicator -->
+        <div
+          id="difficultyIndicator"
+          class="text-xs font-semibold px-3 py-1 rounded-full bg-gray-200 flex-1 text-center"
+        >
+          Select Difficulty
+        </div>
+
+        <!-- High Score Display -->
+        <div id="highScores" class="single-line-high-score flex-1">
+          <div id="highScoresList">
+            <!-- Single high score will be displayed here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Turn Indicator -->
+      <div
+        id="turnIndicator"
+        class="text-center text-xs text-gray-800 font-semibold mb-2 p-2 bg-gradient-to-br from-yellow-200 to-yellow-300 rounded-full shadow"
+      >
+        Player 1's Turn
+      </div>
+
+      <!-- Player Info -->
+      <div class="flex justify-between mb-3 gap-2">
+        <div id="player1Info" class="single-line-player-info flex-1 active">
+          <div class="flex items-center flex-1">
+            <span id="player1NameDisplay" class="player-name">Player 1</span>
+            <button class="edit-button" onclick="showNameSetup()">✏️</button>
+          </div>
+          <div id="player1Score" class="player-score">0</div>
+        </div>
+        <div id="player2Info" class="single-line-player-info flex-1">
+          <div class="flex items-center flex-1">
+            <span id="player2NameDisplay" class="player-name">Player 2</span>
+            <button class="edit-button" onclick="showNameSetup()">✏️</button>
+          </div>
+          <div id="player2Score" class="player-score">0</div>
+        </div>
+      </div>
+
+      <!-- Game Board - Updated for 5x5 grid -->
+      <main
+        id="gameBoard"
+        class="game-board bg-gradient-to-br from-gray-200 to-gray-300 rounded-lg flex-1 min-h-0 shadow-inner"
+      >
+        <!-- Boxes will be generated here -->
+      </main>
+
+      <!-- Controls -->
+      <div
+        class="text-center flex justify-center gap-2 flex-wrap p-2 bg-gradient-to-br from-white to-gray-100 rounded-lg mt-3"
+      >
+        <button
+          class="bg-gradient-to-br from-green-500 to-teal-500 text-white px-3 py-1 rounded-full text-xs cursor-pointer font-semibold shadow hover:shadow-lg transition-all"
+          onclick="toggleModal('instructionsModal')"
+        >
+          How to Play
+        </button>
+        <button
+          class="bg-gradient-to-br from-purple-500 to-blue-500 text-white px-3 py-1 rounded-full text-xs cursor-pointer font-semibold shadow hover:shadow-lg transition-all"
+          onclick="showDifficultyModal()"
+        >
+          Change Difficulty
+        </button>
+        <button
+          class="bg-gradient-to-br from-green-500 to-emerald-500 text-white px-3 py-1 rounded-full text-xs cursor-pointer font-semibold shadow hover:shadow-lg transition-all animate-pulse-custom"
+          onclick="resetGame()"
+        >
+          New Game
+        </button>
+      </div>
+
+      <!-- Difficulty Modal -->
+      <div
+        id="difficultyModal"
+        class="absolute inset-0 bg-black bg-opacity-80 flex justify-center items-center z-50 hidden"
+      >
+        <div
+          class="bg-white p-4 rounded-xl text-center animate-slideIn max-w-[90%] w-72 shadow-2xl"
+        >
+          <h2 class="text-purple-700 mb-3 text-sm font-bold">
+            Select Difficulty
+          </h2>
+          <div class="flex flex-col gap-2 mb-4">
+            <button
+              class="bg-gradient-to-br from-green-500 to-emerald-500 text-white p-3 rounded-lg text-xs font-semibold cursor-pointer shadow hover:shadow-lg transition-all"
+              onclick="selectDifficulty('easy')"
+            >
+              🌟 Easy
+              <div class="text-[10px] text-white text-opacity-90 mt-1">
+                25 boxes (5x5), 12 diamonds, 10 points each, 2 bombs
+              </div>
+            </button>
+            <button
+              class="bg-gradient-to-br from-yellow-500 to-amber-500 text-white p-3 rounded-lg text-xs font-semibold cursor-pointer shadow hover:shadow-lg transition-all"
+              onclick="selectDifficulty('medium')"
+            >
+              ⚡ Medium
+              <div class="text-[10px] text-white text-opacity-90 mt-1">
+                25 boxes (5x5), 12 diamonds, 10 points each, 5 bombs
+              </div>
+            </button>
+            <button
+              class="bg-gradient-to-br from-red-500 to-pink-600 text-white p-3 rounded-lg text-xs font-semibold cursor-pointer shadow hover:shadow-lg transition-all"
+              onclick="selectDifficulty('hard')"
+            >
+              🔥 Hard
+              <div class="text-[10px] text-white text-opacity-90 mt-1">
+                25 boxes (5x5), 12 diamonds, 10 points each, 8 bombs
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Name Setup Modal -->
+      <div
+        id="nameSetupModal"
+        class="absolute inset-0 bg-black bg-opacity-80 flex justify-center items-center z-50 hidden"
+      >
+        <div
+          class="bg-white p-4 rounded-xl text-center animate-slideIn max-w-[90%] w-72 shadow-2xl"
+        >
+          <h2 class="text-purple-700 mb-3 text-sm font-bold text-center">
+            Enter Player Names
+          </h2>
+          <div class="mb-2">
+            <label
+              for="player1Name"
+              class="block text-gray-800 mb-1 text-xs font-semibold"
+              >Player 1 Name:</label
+            >
+            <input
+              type="text"
+              id="player1Name"
+              placeholder="Enter name for Player 1"
+              maxlength="20"
+              class="w-full p-2 border border-gray-300 rounded-lg text-xs focus:border-purple-500 focus:outline-none"
+            />
+          </div>
+          <div class="mb-3">
+            <label
+              for="player2Name"
+              class="block text-gray-800 mb-1 text-xs font-semibold"
+              >Player 2 Name:</label
+            >
+            <input
+              type="text"
+              id="player2Name"
+              placeholder="Enter name for Player 2"
+              maxlength="20"
+              class="w-full p-2 border border-gray-300 rounded-lg text-xs focus:border-purple-500 focus:outline-none"
+            />
+          </div>
+          <div class="flex gap-2 justify-center mt-3">
+            <button
+              class="bg-gradient-to-br from-green-500 to-teal-500 text-white px-3 py-1 rounded-full text-xs cursor-pointer font-semibold shadow hover:shadow-lg transition-all"
+              onclick="toggleModal('nameSetupModal')"
+            >
+              Cancel
+            </button>
+            <button
+              class="bg-gradient-to-br from-purple-500 to-blue-500 text-white px-3 py-1 rounded-full text-xs cursor-pointer font-semibold shadow hover:shadow-lg transition-all"
+              onclick="savePlayerNames()"
+            >
+              Save
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Instructions Modal -->
+      <div
+        id="instructionsModal"
+        class="absolute inset-0 bg-black bg-opacity-80 flex justify-center items-center z-50 hidden"
+      >
+        <div
+          class="bg-white p-4 rounded-xl max-h-[80vh] overflow-y-auto max-w-[90%] w-80 shadow-2xl"
+        >
+          <h2 class="text-purple-700 mb-3 text-lg font-bold text-center">
+            How to Play Diamond Hunt
+          </h2>
+
+          <h3 class="text-blue-600 mb-1 text-sm font-semibold">🎯 Objective</h3>
+          <p class="text-gray-800 mb-2 text-xs">
+            Be player with highest score by revealing diamonds with most points!
+          </p>
+
+          <h3 class="text-blue-600 mb-1 text-sm font-semibold">
+            🎮 Game Rules
+          </h3>
+          <ul class="list-disc pl-5 mb-3 text-xs text-gray-800 space-y-1">
+            <li>
+              Players take turns clicking on boxes to reveal hidden treasures
+            </li>
+            <li>
+              Each box contains either a diamond (10 points), a star (0 points),
+              or a bomb
+            </li>
+            <li>Clicking a bomb will cause you to lose the game immediately</li>
+            <li>
+              The game ends when all boxes have been revealed or a bomb is
+              clicked
+            </li>
+            <li>The player with the highest score wins!</li>
+          </ul>
+
+          <h3 class="text-blue-600 mb-1 text-sm font-semibold">
+            💎 Difficulty Levels
+          </h3>
+          <ul class="list-disc pl-5 mb-3 text-xs text-gray-800 space-y-1">
+            <li>
+              <strong>Easy:</strong> 25 boxes (5x5), 12 diamonds, 10 points
+              each, 2 bombs
+            </li>
+            <li>
+              <strong>Medium:</strong> 25 boxes (5x5), 12 diamonds, 10 points
+              each, 5 bombs
+            </li>
+            <li>
+              <strong>Hard:</strong> 25 boxes (5x5), 12 diamonds, 10 points
+              each, 8 bombs
+            </li>
+          </ul>
+
+          <h3 class="text-blue-600 mb-1 text-sm font-semibold">💎 Treasures</h3>
+          <div class="flex justify-around mb-4 text-center">
+            <div
+              class="flex flex-col items-center p-2 bg-gradient-to-br from-blue-100 to-purple-100 rounded-lg"
+            >
+              <div class="diamond text-xl">💎</div>
+              <p class="text-xs mt-1">Diamonds<br />10 points each</p>
+            </div>
+            <div
+              class="flex flex-col items-center p-2 bg-gradient-to-br from-blue-100 to-purple-100 rounded-lg"
+            >
+              <div class="star text-xl">⭐</div>
+              <p class="text-xs mt-1">Stars<br />0 points</p>
+            </div>
+            <div
+              class="flex flex-col items-center p-2 bg-gradient-to-br from-blue-100 to-purple-100 rounded-lg"
+            >
+              <div class="bomb text-xl">💣</div>
+              <p class="text-xs mt-1">Bombs<br />Game Over!</p>
+            </div>
+          </div>
+
+          <h3 class="text-blue-600 mb-1 text-sm font-semibold">
+            🏆 Winning Strategy
+          </h3>
+          <ul class="list-disc pl-5 mb-4 text-xs text-gray-800 space-y-1">
+            <li>Try to find diamonds for maximum points</li>
+            <li>Avoid bombs at all costs!</li>
+            <li>Watch your opponent's score to plan your moves</li>
+          </ul>
+
+          <button
+            class="bg-gradient-to-br from-red-500 to-pink-600 text-white px-4 py-2 rounded-full text-xs cursor-pointer font-semibold shadow hover:shadow-lg transition-all mt-3"
+            onclick="toggleModal('instructionsModal')"
+          >
+            Got it!
+          </button>
+        </div>
+      </div>
+
+      <!-- Game Over Modal -->
+      <div
+        id="gameOverModal"
+        class="absolute inset-0 bg-black bg-opacity-80 flex justify-center items-center z-50 hidden"
+      >
+        <div
+          class="bg-white p-4 rounded-xl text-center animate-slideIn max-w-[90%] w-72 shadow-2xl"
+        >
+          <div
+            id="winnerText"
+            class="text-purple-700 text-sm font-bold mb-3"
+          ></div>
+          <div id="finalScores" class="mb-4 text-xs"></div>
+          <button
+            class="bg-gradient-to-br from-purple-500 to-blue-500 text-white px-4 py-2 rounded-full text-xs cursor-pointer font-semibold shadow hover:shadow-lg transition-all"
+            onclick="resetGame()"
+          >
+            Play Again
+          </button>
+        </div>
+      </div>
+
+      <!-- High Score Notification -->
+      <div
+        id="highScoreNotification"
+        class="absolute top-3 right-3 bg-gradient-to-br from-pink-400 to-red-500 text-white p-3 rounded-full shadow-lg transform translate-x-full transition-transform duration-500 z-50 font-semibold max-w-[calc(100%-24px)] hidden"
+      >
+        <h4 class="text-xs mb-1">🎉 New High Score! 🎉</h4>
+        <p id="highScoreMessage" class="text-[10px]"></p>
+      </div>
+    </div>
+    <script src="game.js"></script>
+  </body>
+</html>
